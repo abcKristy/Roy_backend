@@ -236,6 +236,7 @@ class DocumentationRoutesTest {
             chatSendService = ChatSendService(database, MessageContentPolicy()),
             proposalService = ProposalService(database, secret),
             bookingService = BookingService(database),
+            nearbyMeetingReader = com.example.meetings.NearbyMeetingRepository(database),
             notificationService = NotificationService(database, secret),
             deviceService = DeviceService(database, DeviceTokenCipher.fromBase64(Base64.getEncoder().encodeToString(ByteArray(32) { 7 }))),
             profileService = ProfileService(database, hashing),

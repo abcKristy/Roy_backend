@@ -3404,6 +3404,202 @@
           }
         }
       }
+    },
+    "/api/v1/meetings/nearby": {
+      "get": {
+        "tags": [
+          "Встречи и бронирования"
+        ],
+        "operationId": "listNearbyMeetings",
+        "summary": "Ближайшие встречи для экрана подтверждения входа",
+        "description": "Требуется действующий сеанс Authorization: Bearer. Возвращает только публичное discovery-резюме будущих предложений (lifecycle=OPEN, startsAt строго после времени SQL-запроса) на существующих точках и в чатах с участниками. Подходят voting, ready_to_book и booked; наличие брони не обязательно. goingCount — число голосов активных пользователей за участие, а не размер чата. Членство не требуется для этого краткого резюме, как для существующих nearby-уведомлений; чтение полной встречи, голосовавших и чата сохраняет прежние проверки членства. Личные данные, сообщения и авторы в ответ не входят. Географическое расстояние PostGIS geography в метрах; сортировка по точному расстоянию, затем startsAt и proposalId по возрастанию. distanceMeters округлён только для ответа. Радиус ограничен включительно, параметры должны встречаться не более одного раза. Публичные координаты карты передаются только для этого чтения и не сохраняются. Ответ Cache-Control:no-store, побочных эффектов и WS-событий нет.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "description": "Широта центра карты; координаты не сохраняются.",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "example": 55.75
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "description": "Долгота центра карты; координаты не сохраняются.",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "example": 37.62
+          },
+          {
+            "name": "radiusMeters",
+            "in": "query",
+            "required": false,
+            "description": "Радиус поиска в метрах.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 1000
+            },
+            "example": 1000
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Максимальное число карточек.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "INVALID_FIELD: координаты отсутствуют, не конечны, выходят за допустимые границы, параметр повторён либо radiusMeters/limit недопустим.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INVALID_FIELD": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD",
+                        "message": "Некорректные параметры поиска встреч",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: Заголовок Authorization отсутствует.\n\nSESSION_EXPIRED: Неверный формат Bearer, JWT, срок действия или утверждения токена, отозванный или истёкший сеанс, удалённый аккаунт или изменённая authVersion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Заголовок Authorization отсутствует.",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_REQUIRED",
+                        "message": "Требуется вход в аккаунт",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "77777777-7777-4777-8777-777777777777"
+                    }
+                  },
+                  "SESSION_EXPIRED": {
+                    "summary": "Неверный формат Bearer, JWT, срок действия или утверждения токена, отозванный или истёкший сеанс, удалённый аккаунт или изменённая authVersion.",
+                    "value": {
+                      "error": {
+                        "code": "SESSION_EXPIRED",
+                        "message": "Сеанс истёк. Войдите снова",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "77777777-7777-4777-8777-777777777777"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: Непредвиденная ошибка, включая недоступную БД или исчерпание транзакционных повторов.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Непредвиденная ошибка, включая недоступную БД или исчерпание транзакционных повторов.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Внутренняя ошибка сервера",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "77777777-7777-4777-8777-777777777777"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Ограниченная подборка. items=[] означает отсутствие будущих открытых предложений в радиусе. hasMore указывает, что есть другие результаты за пределами limit; продолжение поиска — на карте, endpoint не предоставляет курсор.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyMeetingPage"
+                },
+                "examples": {
+                  "success": {
+                    "value": {
+                      "items": [
+                        {
+                          "proposalId": "11111111-1111-4111-8111-111111111111",
+                          "pointId": "22222222-2222-4222-8222-222222222222",
+                          "topicId": "33333333-3333-4333-8333-333333333333",
+                          "chatId": "44444444-4444-4444-8444-444444444444",
+                          "topicLabel": "Футбол",
+                          "startsAt": "2027-02-08T18:30:00Z",
+                          "endsAt": "2027-02-08T20:00:00Z",
+                          "goingCount": 8,
+                          "distanceMeters": 420
+                        }
+                      ],
+                      "hasMore": false
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "items": [],
+                      "hasMore": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4314,6 +4510,80 @@
           }
         },
         "additionalProperties": false
+      },
+      "NearbyMeeting": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposalId",
+          "pointId",
+          "topicId",
+          "chatId",
+          "topicLabel",
+          "startsAt",
+          "endsAt",
+          "goingCount",
+          "distanceMeters"
+        ],
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pointId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "chatId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "topicLabel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "goingCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "distanceMeters": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          }
+        }
+      },
+      "NearbyMeetingPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "hasMore"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/NearbyMeeting"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

@@ -16,6 +16,7 @@ import com.example.chats.ChatReadService
 import com.example.chats.ChatSendService
 import com.example.meetings.ProposalService
 import com.example.meetings.BookingService
+import com.example.meetings.NearbyMeetingReader
 import com.example.notifications.NotificationService
 import com.example.devices.DeviceService
 import com.example.auth.ProfileService
@@ -62,6 +63,7 @@ fun Application.configureRouting(
     realtimeHub: RealtimeHub? = null,
     reverseGeocoder: ReverseGeocoder? = null,
     documentationBaseUrl: String? = null,
+    nearbyMeetingReader: NearbyMeetingReader? = null,
 ) {
     routing {
         documentationRoutes(documentationBaseUrl)
@@ -86,6 +88,9 @@ fun Application.configureRouting(
         }
         if (proposalService != null && bookingService != null && sessionAccess != null) {
             meetingRoutes(proposalService, bookingService, sessionAccess, realtimeHub)
+        }
+        if (nearbyMeetingReader != null && sessionAccess != null) {
+            nearbyMeetingRoutes(nearbyMeetingReader, sessionAccess)
         }
         if (notificationService != null && sessionAccess != null) {
             notificationRoutes(notificationService, sessionAccess)

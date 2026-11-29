@@ -29,6 +29,7 @@ import com.example.chats.ChatSendService
 import com.example.chats.MessageContentPolicy
 import com.example.meetings.ProposalService
 import com.example.meetings.BookingService
+import com.example.meetings.NearbyMeetingRepository
 import com.example.notifications.NotificationService
 import com.example.devices.DeviceService
 import com.example.devices.DeviceTokenCipher
@@ -176,6 +177,7 @@ internal fun Application.configuredModule(config: ServerConfig) {
             chatSendService = ChatSendService(database, MessageContentPolicy()),
             proposalService = ProposalService(database, config.jwtSecret, locationPrivacyVersion = privacyPolicy?.version),
             bookingService = BookingService(database),
+            nearbyMeetingReader = NearbyMeetingRepository(database),
             notificationService = NotificationService(
                 database, config.jwtSecret, locationPrivacyVersion = privacyPolicy?.version,
             ),
