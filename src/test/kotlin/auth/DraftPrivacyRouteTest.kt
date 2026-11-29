@@ -3,6 +3,7 @@ package com.example.auth
 import com.example.api.configureRouting
 import com.example.api.configureTransport
 import com.example.persistence.DatabaseRuntime
+import io.ktor.client.request.header
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -51,9 +52,18 @@ class DraftPrivacyRouteTest {
         assertTrue(documentResponse.bodyAsText().contains(DraftPrivacyPolicy.VERSION))
         val document = documentResponse.bodyAsText()
         assertEquals(first.document, document)
-        assertTrue(document.contains("черновик для локальной разработки и тестовых аккаунтов"))
-        assertTrue(document.contains("добровольного включения канала и передачи последнего центра карты"))
-        assertTrue(document.contains("Фоновое отслеживание GPS не предусмотрено"))
+        assertTrue(document.contains("Ильичёва Кристина Олеговна"))
+        assertTrue(document.contains("## Часть I. Условия использования"))
+        assertTrue(document.contains("## Часть II. Политика обработки персональных данных"))
+        val tag = "\"${java.util.Base64.getUrlEncoder().encodeToString(first.version.toByteArray(Charsets.UTF_8))}\""
+        assertEquals(tag, documentResponse.headers[HttpHeaders.ETag])
+        assertEquals("no-store", documentResponse.headers[HttpHeaders.CacheControl])
+        assertEquals(first.document, client.get(PrivacyPolicyDocument.PATH) {
+            header(HttpHeaders.IfMatch, tag)
+        }.bodyAsText())
+        val stale = client.get(PrivacyPolicyDocument.PATH) { header(HttpHeaders.IfMatch, "\"old-version\"") }
+        assertEquals(HttpStatusCode.PreconditionFailed, stale.status)
+        assertTrue(stale.bodyAsText().contains("POLICY_VERSION_CHANGED"))
     }
 
     @Test
