@@ -240,6 +240,7 @@ class DocumentationRoutesTest {
             notificationService = NotificationService(database, secret),
             deviceService = DeviceService(database, DeviceTokenCipher.fromBase64(Base64.getEncoder().encodeToString(ByteArray(32) { 7 }))),
             profileService = ProfileService(database, hashing),
+            profileOverviewAccess = ProfileOverviewService(database),
             accountDeletionService = AccountDeletionService(database, hashing),
             realtimeHub = RealtimeHub(database, sessions),
             reverseGeocoder = object : ReverseGeocoder {

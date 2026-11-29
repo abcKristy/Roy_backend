@@ -12681,6 +12681,431 @@
           }
         ]
       }
+    },
+    "/api/v1/me/overview": {
+      "get": {
+        "tags": [
+          "Профиль"
+        ],
+        "operationId": "getProfileOverview",
+        "summary": "getProfileOverview",
+        "description": "Закрытая сводка текущего пользователя. meetingCount — завершившиеся предложения с сохранившейся отметкой Я иду, кроме отменённых автором или после удаления автора; это не подтверждение фактического посещения. recentMeetingCount — такие же записи с endsAt за последние 30×24 часа. При выходе из чата голоса удаляются; удаление точки каскадно удаляет предложения, поэтому счётчики описывают сохранившуюся историю. nextMeeting — ближайшая будущая OPEN встреча с ACTIVE бронью, голосом пользователя и его активным членством; при отсутствии null. favoriteSports — явно сохранённый выбор, availableSports — восемь спортивных тем из справочника. Необязательные lat/lon передаются только парой после разрешённого пользователем получения позиции; координаты не сохраняются. nearbyGroups — число публично доступных активных спортивных чатов в радиусе 5000 м и их уникальные виды спорта; без позиции null. Расстояния PostGIS geography в метрах. Ответ Cache-Control: no-store. Требуется активный Bearer-сеанс; данные только текущего аккаунта.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Закрытая сводка текущего пользователя. meetingCount — завершившиеся предложения с сохранившейся отметкой Я иду, кроме отменённых автором или после удаления автора; это не подтверждение фактического посещения. recentMeetingCount — такие же записи с endsAt за последние 30×24 часа. При выходе из чата голоса удаляются; удаление точки каскадно удаляет предложения, поэтому счётчики описывают сохранившуюся историю. nextMeeting — ближайшая будущая OPEN встреча с ACTIVE бронью, голосом пользователя и его активным членством; при отсутствии null. favoriteSports — явно сохранённый выбор, availableSports — восемь спортивных тем из справочника. Необязательные lat/lon передаются только парой после разрешённого пользователем получения позиции; координаты не сохраняются. nearbyGroups — число публично доступных активных спортивных чатов в радиусе 5000 м и их уникальные виды спорта; без позиции null. Расстояния PostGIS geography в метрах. Ответ Cache-Control: no-store. Требуется активный Bearer-сеанс; данные только текущего аккаунта.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOverview"
+                },
+                "example": {
+                  "favoriteSports": [
+                    {
+                      "key": "football",
+                      "label": "Футбол"
+                    }
+                  ],
+                  "availableSports": [
+                    {
+                      "key": "football",
+                      "label": "Футбол"
+                    }
+                  ],
+                  "meetingCount": 12,
+                  "recentMeetingCount": 3,
+                  "nearbyGroups": {
+                    "count": 4,
+                    "sports": [
+                      {
+                        "key": "football",
+                        "label": "Футбол"
+                      }
+                    ]
+                  },
+                  "nextMeeting": {
+                    "startsAt": "2026-11-29T15:30:00Z",
+                    "address": "Парк"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: Заголовок Authorization отсутствует.\nSESSION_EXPIRED: Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Заголовок Authorization отсутствует.",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_REQUIRED",
+                        "message": "Требуется вход в аккаунт",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  },
+                  "SESSION_EXPIRED": {
+                    "summary": "Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+                    "value": {
+                      "error": {
+                        "code": "SESSION_EXPIRED",
+                        "message": "Сеанс истёк. Войдите снова",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: Непредвиденная внутренняя ошибка, в том числе сбой БД, транзакции или сериализации; безопасный ответ скрывает внутренние детали.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Непредвиденная внутренняя ошибка, в том числе сбой БД, транзакции или сериализации; безопасный ответ скрывает внутренние детали.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Внутренняя ошибка сервера",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_FIELD: неполная, повторяющаяся, нечисловая, бесконечная либо выходящая за WGS84 пара координат.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Заголовок Authorization отсутствует.",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD",
+                        "message": "Требуется вход в аккаунт",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  },
+                  "SESSION_EXPIRED": {
+                    "summary": "Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD",
+                        "message": "Сеанс истёк. Войдите снова",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Невозможно согласовать формат ответа: Accept исключает application/json, а обработчик пытается вернуть JSON успешного результата или ошибки, включая ошибку авторизации. Маршруты записи с успешным JSON-ответом проверяют Accept до изменения состояния. Ответ 406 имеет пустое тело без error.code. Успешные текстовые/Markdown-ответы и ответы 204 не требуют согласования JSON. Передавайте `Accept: application/json` или `Accept: */*`.\n\nПример HTTP-ответа:\n```http\nHTTP/1.1 406 Not Acceptable\n\n```\nТело ответа отсутствует."
+          }
+        },
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "example": 55.75,
+            "description": "Необязательная координата WGS84; только вместе со второй координатой, без повторов и нечисловых/бесконечных значений."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "example": 37.62,
+            "description": "Необязательная координата WGS84; только вместе со второй координатой, без повторов и нечисловых/бесконечных значений."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Необязательный идентификатор запроса. Канонический UUID отражается в заголовке ответа; отсутствующее или некорректное значение заменяется UUID, созданным сервером.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    "/api/v1/me/favorite-sports": {
+      "put": {
+        "tags": [
+          "Профиль"
+        ],
+        "operationId": "replaceProfileFavoriteSports",
+        "summary": "replaceProfileFavoriteSports",
+        "description": "Атомарно заменяет избранные виды спорта текущего аккаунта. sportKeys — уникальный список до восьми известных спортивных ключей; пустой список очищает выбор. Несуществующие, повторяющиеся, неспортивные ключи дают 422 INVALID_FIELD. Возвращает канонические названия и порядок справочника. Идентичный повтор безопасен, Idempotency-Key не используется. Параллельные замены сериализуются по аккаунту, последний завершённый запрос определяет выбор. Удаление аккаунта очищает выбор. Требуется активный Bearer-сеанс, Cache-Control: no-store.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Атомарно заменяет избранные виды спорта текущего аккаунта. sportKeys — уникальный список до восьми известных спортивных ключей; пустой список очищает выбор. Несуществующие, повторяющиеся, неспортивные ключи дают 422 INVALID_FIELD. Возвращает канонические названия и порядок справочника. Идентичный повтор безопасен, Idempotency-Key не используется. Параллельные замены сериализуются по аккаунту, последний завершённый запрос определяет выбор. Удаление аккаунта очищает выбор. Требуется активный Bearer-сеанс, Cache-Control: no-store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileFavoriteSports"
+                },
+                "example": {
+                  "favoriteSports": [
+                    {
+                      "key": "football",
+                      "label": "Футбол"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: Заголовок Authorization отсутствует.\nSESSION_EXPIRED: Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Заголовок Authorization отсутствует.",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_REQUIRED",
+                        "message": "Требуется вход в аккаунт",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  },
+                  "SESSION_EXPIRED": {
+                    "summary": "Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+                    "value": {
+                      "error": {
+                        "code": "SESSION_EXPIRED",
+                        "message": "Сеанс истёк. Войдите снова",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: Непредвиденная внутренняя ошибка, в том числе сбой БД, транзакции или сериализации; безопасный ответ скрывает внутренние детали.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Непредвиденная внутренняя ошибка, в том числе сбой БД, транзакции или сериализации; безопасный ответ скрывает внутренние детали.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Внутренняя ошибка сервера",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_FIELD: неизвестный, неспортивный или повторяющийся ключ, больше восьми ключей либо некорректная структура JSON.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Заголовок Authorization отсутствует.",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD",
+                        "message": "Требуется вход в аккаунт",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  },
+                  "SESSION_EXPIRED": {
+                    "summary": "Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD",
+                        "message": "Сеанс истёк. Войдите снова",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Невозможно согласовать формат ответа: Accept исключает application/json, а обработчик пытается вернуть JSON успешного результата или ошибки, включая ошибку авторизации. Маршруты записи с успешным JSON-ответом проверяют Accept до изменения состояния. Ответ 406 имеет пустое тело без error.code. Успешные текстовые/Markdown-ответы и ответы 204 не требуют согласования JSON. Передавайте `Accept: application/json` или `Accept: */*`.\n\nПример HTTP-ответа:\n```http\nHTTP/1.1 406 Not Acceptable\n\n```\nТело ответа отсутствует."
+          },
+          "415": {
+            "description": "UNSUPPORTED_MEDIA_TYPE: Content-Type отсутствует или не объявляет JSON в UTF-8.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA_TYPE",
+                    "message": "Ожидается application/json в UTF-8",
+                    "details": null,
+                    "retryAfterSeconds": null
+                  },
+                  "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceProfileFavoriteSports"
+              },
+              "example": {
+                "sportKeys": [
+                  "football"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Необязательный идентификатор запроса. Канонический UUID отражается в заголовке ответа; отсутствующее или некорректное значение заменяется UUID, созданным сервером.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -14532,6 +14957,151 @@
           "source"
         ],
         "additionalProperties": false
+      },
+      "ProfileSport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "label"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "football",
+              "volleyball",
+              "basketball",
+              "tennis",
+              "running",
+              "workout",
+              "table_tennis",
+              "badminton"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ProfileOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "favoriteSports",
+          "availableSports",
+          "meetingCount",
+          "recentMeetingCount",
+          "nearbyGroups",
+          "nextMeeting"
+        ],
+        "properties": {
+          "favoriteSports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileSport"
+            }
+          },
+          "availableSports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileSport"
+            }
+          },
+          "meetingCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recentMeetingCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nearbyGroups": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "count",
+              "sports"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProfileSport"
+                }
+              }
+            }
+          },
+          "nextMeeting": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "startsAt",
+              "address"
+            ],
+            "properties": {
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "address": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ProfileFavoriteSports": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "favoriteSports"
+        ],
+        "properties": {
+          "favoriteSports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileSport"
+            }
+          }
+        }
+      },
+      "ReplaceProfileFavoriteSports": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sportKeys"
+        ],
+        "properties": {
+          "sportKeys": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "enum": [
+                "football",
+                "volleyball",
+                "basketball",
+                "tennis",
+                "running",
+                "workout",
+                "table_tennis",
+                "badminton"
+              ]
+            }
+          }
+        }
       }
     }
   }

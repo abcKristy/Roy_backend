@@ -221,6 +221,7 @@ class AccountDeletionService(
             execute(connection, "DELETE FROM device_registrations WHERE user_id=?", identity.userId)
             execute(connection, "DELETE FROM notification_locations WHERE user_id=?", identity.userId)
             execute(connection, "DELETE FROM notification_settings WHERE user_id=?", identity.userId)
+            execute(connection, "DELETE FROM user_favorite_sports WHERE user_id=?", identity.userId)
             execute(connection, "DELETE FROM operation_idempotency WHERE actor_user_id=?", identity.userId)
             // Other actors keep their replay results, including those whose meeting no longer exists.
             execute(connection,
