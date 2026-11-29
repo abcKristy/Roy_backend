@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.auth.ProfileOverviewService
+
 import com.example.api.configureRouting
 import com.example.api.configureTransport
 import com.example.auth.Argon2idPasswordHasher
@@ -178,6 +180,7 @@ internal fun Application.configuredModule(config: ServerConfig) {
             proposalService = ProposalService(database, config.jwtSecret, locationPrivacyVersion = privacyPolicy?.version),
             bookingService = BookingService(database),
             nearbyMeetingReader = NearbyMeetingRepository(database),
+            profileOverviewAccess = ProfileOverviewService(database),
             notificationService = NotificationService(
                 database, config.jwtSecret, locationPrivacyVersion = privacyPolicy?.version,
             ),

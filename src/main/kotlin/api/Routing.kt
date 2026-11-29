@@ -20,6 +20,7 @@ import com.example.meetings.NearbyMeetingReader
 import com.example.notifications.NotificationService
 import com.example.devices.DeviceService
 import com.example.auth.ProfileService
+import com.example.auth.ProfileOverviewAccess
 import com.example.accounts.AccountDeletionService
 import com.example.realtime.RealtimeHub
 import com.example.realtime.realtimeRoutes
@@ -64,8 +65,12 @@ fun Application.configureRouting(
     reverseGeocoder: ReverseGeocoder? = null,
     documentationBaseUrl: String? = null,
     nearbyMeetingReader: NearbyMeetingReader? = null,
+    profileOverviewAccess: ProfileOverviewAccess? = null,
 ) {
     routing {
+        if (profileOverviewAccess != null && sessionAccess != null) {
+            profileOverviewRoutes(profileOverviewAccess, sessionAccess)
+        }
         documentationRoutes(documentationBaseUrl)
         if (realtimeHub != null) realtimeRoutes(realtimeHub)
         if (pointReadRepository != null) {
