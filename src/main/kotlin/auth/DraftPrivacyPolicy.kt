@@ -26,9 +26,9 @@ class DraftPrivacyPolicy(
     }
 
     companion object {
-        const val VERSION = "draft-2026-11-01.2"
-        val PUBLISHED_AT: Instant = Instant.parse("2026-11-01T19:02:11Z")
-        private const val DOCUMENT_SHA256 = "c7882235db9aeebc149e0ae784d90cd3f8ea9966894bdd8f6274436e2f327843"
+        const val VERSION = "draft-2026-11-29.1"
+        val PUBLISHED_AT: Instant = Instant.parse("2026-11-29T12:00:00Z")
+        private const val DOCUMENT_SHA256 = "b679a833eabbe055cd23ca0ec9ca6bbd472aa43eccff3f848938b4993695eeaf"
         private val HEADER = Regex("""^\*\*Версия: (draft-\d{4}-\d{2}-\d{2}\.\d+)\. Статус: [^*]+\*\*(?: .*)?$""")
 
         internal fun headerVersion(document: String): String? =

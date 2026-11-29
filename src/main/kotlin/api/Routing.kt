@@ -123,6 +123,13 @@ fun Application.configureRouting(
             val policy = privacyPolicy ?: throw ApiException(
                 HttpStatusCode.ServiceUnavailable, "SERVICE_UNAVAILABLE", "Политика пока не опубликована"
             )
+            val tag = "\"${java.util.Base64.getUrlEncoder().encodeToString(policy.version.toByteArray(Charsets.UTF_8))}\""
+            call.response.header(HttpHeaders.ETag, tag)
+            call.response.header(HttpHeaders.CacheControl, "no-store")
+            val expected = call.request.headers[HttpHeaders.IfMatch]
+            if (expected != null && expected != "*" && expected != tag) {
+                throw ApiException(HttpStatusCode.PreconditionFailed, "POLICY_VERSION_CHANGED", "Редакция документа изменилась")
+            }
             call.respondText(policy.document, ContentType.parse("text/markdown; charset=UTF-8"))
         }
         if (registrationService != null) {
