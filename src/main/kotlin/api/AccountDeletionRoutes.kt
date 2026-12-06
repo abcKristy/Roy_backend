@@ -3,6 +3,7 @@ package com.example.api
 import com.example.accounts.AccountDeletionResult
 import com.example.accounts.AccountDeletionService
 import com.example.auth.SessionAccessService
+import com.example.auth.PasswordInputPolicy
 import com.example.realtime.RealtimeHub
 import com.example.realtime.RealtimeEvent
 import com.example.realtime.RealtimeEventType
@@ -37,7 +38,7 @@ internal fun Route.accountDeletionRoutes(service: AccountDeletionService, sessio
         call.response.header(HttpHeaders.CacheControl, "no-store")
         val identity = sessions.currentIdentity(call.request.headers[HttpHeaders.Authorization])
         val input = call.receiveStrictJson(AccountDeletionInput.serializer())
-        if (!input.confirm || input.currentPassword.isEmpty() || input.currentPassword.length > 1024) {
+        if (!input.confirm || !PasswordInputPolicy.acceptsCurrent(input.currentPassword)) {
             throw ApiException(HttpStatusCode.UnprocessableEntity, "INVALID_FIELD", "Подтвердите удаление и укажите пароль")
         }
         when (val result = service.delete(identity, input.currentPassword)) {

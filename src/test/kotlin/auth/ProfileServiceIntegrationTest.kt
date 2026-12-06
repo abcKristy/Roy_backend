@@ -95,7 +95,7 @@ class ProfileServiceIntegrationTest {
             for (expired in listOf(identity, modernIdentity)) {
                 assertEquals(null, repository.findActive(expired, now))
                 assertEquals("SESSION_EXPIRED", assertFailsWith<ApiException> {
-                    service.changePassword(expired, ChangePasswordRequest("new password 123", "another password 123"))
+                    service.changePassword(expired, ChangePasswordRequest("new password 123", "next password 12"))
                 }.code)
             }
             assertEquals(

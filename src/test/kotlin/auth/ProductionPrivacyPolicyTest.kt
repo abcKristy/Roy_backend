@@ -132,7 +132,7 @@ class ProductionPrivacyPolicyTest {
     ))
 
     private fun request(version: String) =
-        """{"phone":"+79990000000","password":"test-password-only","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"$version"}"""
+        """{"phone":"+79990000000","password":"test-password","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"$version"}"""
 
     private companion object {
         const val VERSION = "fixture-1"

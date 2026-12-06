@@ -51,13 +51,13 @@ class UnpublishedPrivacyDatabaseIntegrationTest {
                 assertEquals(HttpStatusCode.ServiceUnavailable, metadata.status)
                 val response = client.post("/api/v1/auth/register") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"phone":"+79990000001","password":"test-password-only","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"${DraftPrivacyPolicy.VERSION}"}""")
+                    setBody("""{"phone":"+79990000001","password":"test-password","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"${DraftPrivacyPolicy.VERSION}"}""")
                 }
                 assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
                 assertTrue(response.headers["X-Request-Id"].orEmpty().isNotBlank())
                 val body = response.bodyAsText()
                 assertTrue(body.contains("SERVICE_UNAVAILABLE"))
-                assertFalse(body.contains("test-password-only"))
+                assertFalse(body.contains("test-password"))
                 assertEquals(before, counts())
             }
     }

@@ -57,6 +57,7 @@ class LoginService(
     }
 
     suspend fun login(request: LoginRequest): Session {
+        if (!PasswordInputPolicy.acceptsCurrent(request.password)) invalidCredentials()
         val phone = request.phone.trim().takeIf(PHONE::matches)
         return passwordHashing.publicAdmission.login(phone) { authenticate(phone, request.password) }
     }

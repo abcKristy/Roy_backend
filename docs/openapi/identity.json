@@ -576,7 +576,7 @@
             }
           },
           "422": {
-            "description": "INVALID_FIELD: Телефон после удаления пробелов по краям не соответствует E.164, длина имени после такой обработки вне 1–80 кодовых точек Unicode, длина пароля вне 8–128 кодовых точек либо возраст вне 12–32767.\nPRIVACY_POLICY_ACCEPTANCE_REQUIRED: Переданная версия политики отличается от опубликованной, в том числе при передаче пустой строки.\nINVALID_FIELD: Синтаксически корректный JSON содержит неизвестные поля, не содержит обязательных полей либо содержит поля неверного типа.",
+            "description": "INVALID_FIELD: Телефон после удаления пробелов по краям не соответствует E.164, длина имени после такой обработки вне 1–80 кодовых точек Unicode, длина пароля вне 8–16 кодовых точек либо возраст вне 12–32767.\nPRIVACY_POLICY_ACCEPTANCE_REQUIRED: Переданная версия политики отличается от опубликованной, в том числе при передаче пустой строки.\nINVALID_FIELD: Синтаксически корректный JSON содержит неизвестные поля, не содержит обязательных полей либо содержит поля неверного типа.",
             "headers": {
               "X-Request-Id": {
                 "description": "Канонический UUID клиента либо UUID, созданный сервером.",
@@ -593,7 +593,7 @@
                 },
                 "examples": {
                   "INVALID_FIELD": {
-                    "summary": "Телефон после удаления пробелов по краям не соответствует E.164, длина имени после такой обработки вне 1–80 кодовых точек Unicode, длина пароля вне 8–128 кодовых точек либо возраст вне 12–32767.",
+                    "summary": "Телефон после удаления пробелов по краям не соответствует E.164, длина имени после такой обработки вне 1–80 кодовых точек Unicode, длина пароля вне 8–16 кодовых точек либо возраст вне 12–32767.",
                     "value": {
                       "error": {
                         "code": "INVALID_FIELD",
@@ -858,7 +858,7 @@
                 "valid": {
                   "value": {
                     "phone": "+12025550123",
-                    "password": "ExamplePasswordOnly123!",
+                    "password": "ExamplePass123!",
                     "displayName": "Example User",
                     "ageYears": 18,
                     "acceptedPrivacyPolicyVersion": "draft-2026-11-29.1"
@@ -1146,7 +1146,9 @@
                   },
                   "password": {
                     "type": "string",
-                    "description": "При входе отдельного ограничения длины нет; действует ограничение размера тела запроса."
+                    "description": "1–16 кодовых точек Unicode; пробелы по краям не удаляются, значение не обрезается. Некорректная длина при входе возвращает 401 INVALID_CREDENTIALS.",
+                    "minLength": 1,
+                    "maxLength": 16
                   }
                 },
                 "required": [
@@ -1159,7 +1161,7 @@
                 "valid": {
                   "value": {
                     "phone": "+12025550123",
-                    "password": "ExamplePasswordOnly123!"
+                    "password": "ExamplePass123!"
                   }
                 }
               }
@@ -2747,7 +2749,7 @@
             }
           },
           "422": {
-            "description": "INVALID_FIELD: Текущий пароль пуст либо длина нового пароля вне 8–128 кодовых точек Unicode.\nINVALID_CURRENT_PASSWORD: Текущий пароль не совпадает с паролем аккаунта.\nINVALID_FIELD: Синтаксически корректный JSON содержит неизвестные поля, не содержит обязательных полей либо содержит поля неверного типа.",
+            "description": "INVALID_FIELD: Текущий пароль вне 1–16 либо новый пароль вне 8–16 кодовых точек Unicode.\nINVALID_CURRENT_PASSWORD: Текущий пароль не совпадает с паролем аккаунта.\nINVALID_FIELD: Синтаксически корректный JSON содержит неизвестные поля, не содержит обязательных полей либо содержит поля неверного типа.",
             "headers": {
               "X-Request-Id": {
                 "description": "Канонический UUID клиента либо UUID, созданный сервером.",
@@ -2764,7 +2766,7 @@
                 },
                 "examples": {
                   "INVALID_FIELD": {
-                    "summary": "Текущий пароль пуст либо длина нового пароля вне 8–128 кодовых точек Unicode.",
+                    "summary": "Текущий пароль вне 1–16 либо новый пароль вне 8–16 кодовых точек Unicode.",
                     "value": {
                       "error": {
                         "code": "INVALID_FIELD",
@@ -2971,13 +2973,14 @@
                   "currentPassword": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "Должен быть непустым; проверяется по текущему хешу пароля."
+                    "description": "1–16 кодовых точек Unicode; пробелы по краям не удаляются, значение не обрезается.",
+                    "maxLength": 16
                   },
                   "newPassword": {
                     "type": "string",
                     "minLength": 8,
-                    "maxLength": 128,
-                    "description": "8–128 кодовых точек Unicode."
+                    "maxLength": 16,
+                    "description": "8–16 кодовых точек Unicode; пробелы по краям не удаляются, значение не обрезается."
                   }
                 },
                 "required": [
@@ -2989,8 +2992,8 @@
               "examples": {
                 "valid": {
                   "value": {
-                    "currentPassword": "ExamplePasswordOnly123!",
-                    "newPassword": "AnotherExampleOnly123!"
+                    "currentPassword": "ExamplePass123!",
+                    "newPassword": "AnotherPass123!"
                   }
                 }
               }
@@ -3026,7 +3029,7 @@
             }
           },
           "422": {
-            "description": "INVALID_FIELD: confirm имеет значение false, пароль пуст либо превышает 1024 кодовые единицы UTF-16.\nINVALID_CURRENT_PASSWORD: Текущий пароль неверен.\nINVALID_FIELD: Синтаксически корректный JSON содержит неизвестные поля, не содержит обязательных полей либо содержит поля неверного типа.",
+            "description": "INVALID_FIELD: confirm имеет значение false либо длина пароля вне 1–16 кодовых точек Unicode.\nINVALID_CURRENT_PASSWORD: Текущий пароль неверен.\nINVALID_FIELD: Синтаксически корректный JSON содержит неизвестные поля, не содержит обязательных полей либо содержит поля неверного типа.",
             "headers": {
               "X-Request-Id": {
                 "description": "Канонический UUID клиента либо UUID, созданный сервером.",
@@ -3043,7 +3046,7 @@
                 },
                 "examples": {
                   "INVALID_FIELD": {
-                    "summary": "confirm имеет значение false, пароль пуст либо превышает 1024 кодовые единицы UTF-16.",
+                    "summary": "confirm имеет значение false либо длина пароля вне 1–16 кодовых точек Unicode.",
                     "value": {
                       "error": {
                         "code": "INVALID_FIELD",
@@ -3250,8 +3253,8 @@
                   "currentPassword": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 1024,
-                    "description": "Не может состоять только из пробелов; не более 1024 кодовых единиц UTF-16 в Kotlin."
+                    "maxLength": 16,
+                    "description": "1–16 кодовых точек Unicode; пробелы по краям не удаляются, значение не обрезается."
                   },
                   "confirm": {
                     "type": "boolean",
@@ -3267,7 +3270,7 @@
               "examples": {
                 "valid": {
                   "value": {
-                    "currentPassword": "ExamplePasswordOnly123!",
+                    "currentPassword": "ExamplePass123!",
                     "confirm": true
                   }
                 }
@@ -6040,8 +6043,8 @@
           "password": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 128,
-            "description": "8–128 кодовых точек Unicode; пробелы по краям не удаляются."
+            "maxLength": 16,
+            "description": "8–16 кодовых точек Unicode; пробелы по краям не удаляются, значение не обрезается."
           },
           "displayName": {
             "type": "string",

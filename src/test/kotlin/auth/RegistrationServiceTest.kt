@@ -17,7 +17,7 @@ import kotlin.test.assertNotNull
 class RegistrationServiceTest {
     private val now = Instant.parse("2026-11-01T12:00:00Z")
     private val secret = "test-only-secret-at-least-thirty-two-bytes-long"
-    private val request = RegisterRequest(" +79991234567 ", "safe-password-123", " Аня ", 24, "v1")
+    private val request = RegisterRequest(" +79991234567 ", "safe-password-12", " Аня ", 24, "v1")
 
     @Test
     fun `unpublished policy rejects before hashing or database write`() = runBlocking {

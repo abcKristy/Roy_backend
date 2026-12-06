@@ -290,8 +290,8 @@ class ProfileService(
 
     /** Hash and verify outside the row lock; CAS rechecks the hash/version and live session before commit. */
     suspend fun changePassword(identity: SessionIdentity, request: ChangePasswordRequest): List<UUID> {
-        if (request.newPassword.codePointCount(0, request.newPassword.length) !in 8..128 ||
-            request.currentPassword.isEmpty()
+        if (!PasswordInputPolicy.acceptsNew(request.newPassword) ||
+            !PasswordInputPolicy.acceptsCurrent(request.currentPassword)
         ) invalidField()
         val snapshot = database.withReadOnlyJdbcTransaction { connection ->
             connection.prepareStatement(

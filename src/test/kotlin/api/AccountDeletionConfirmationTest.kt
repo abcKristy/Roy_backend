@@ -55,5 +55,14 @@ class AccountDeletionConfirmationTest {
         }
         assertEquals(HttpStatusCode.UnprocessableEntity, response.status)
         assertContains(response.bodyAsText(), "INVALID_FIELD")
+        for (password in listOf("", "a".repeat(17), "😀".repeat(17))) {
+            val invalidPassword = client.post("/api/v1/me/deletion") {
+                header(HttpHeaders.Authorization, "Bearer $token")
+                contentType(ContentType.Application.Json)
+                setBody("""{"currentPassword":"$password","confirm":true}""")
+            }
+            assertEquals(HttpStatusCode.UnprocessableEntity, invalidPassword.status)
+            assertContains(invalidPassword.bodyAsText(), "INVALID_FIELD")
+        }
     }
 }

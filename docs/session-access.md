@@ -8,10 +8,10 @@ All paths have the `/api/v1` prefix. JSON requests use `Content-Type: applicatio
 
 ## Register
 
-`POST /api/v1/auth/register` needs no bearer token. First fetch `GET /api/v1/legal/privacy`, show its document URL, and send its exact current `version` as `acceptedPrivacyPolicyVersion`. The draft policy is available only in a configured local environment, not as a production publication. Phone is trimmed E.164; display name is trimmed and 1–80 Unicode code points; password is 8–128 Unicode code points; age is at least 12.
+`POST /api/v1/auth/register` needs no bearer token. First fetch `GET /api/v1/legal/privacy`, show its document URL, and send its exact current `version` as `acceptedPrivacyPolicyVersion`. The draft policy is available only in a configured local environment, not as a production publication. Phone is trimmed E.164; display name is trimmed and 1–80 Unicode code points; password is 8–16 Unicode code points; age is at least 12.
 
 ```json
-{"phone":"+12025550123","password":"ExamplePasswordOnly123!","displayName":"Example User","ageYears":18,"acceptedPrivacyPolicyVersion":"draft-2026-11-01.2"}
+{"phone":"+12025550123","password":"ExamplePass123!","displayName":"Example User","ageYears":18,"acceptedPrivacyPolicyVersion":"draft-2026-11-01.2"}
 ```
 
 Success: `201 Created` with the `Session` shape below. Failures: `422 INVALID_FIELD` for invalid or missing fields (including an omitted `acceptedPrivacyPolicyVersion`), `422 PRIVACY_POLICY_ACCEPTANCE_REQUIRED` with `details.currentVersion` when the supplied version is stale or empty, `409 DUPLICATE_PHONE`, and `503 SERVICE_UNAVAILABLE` when registration policy is unavailable. Refresh policy metadata after a version mismatch.
@@ -25,10 +25,10 @@ Success: `201 Created` with the `Session` shape below. Failures: `422 INVALID_FI
 `POST /api/v1/auth/login` needs no bearer token:
 
 ```json
-{"phone":"+12025550123","password":"ExamplePasswordOnly123!"}
+{"phone":"+12025550123","password":"ExamplePass123!"}
 ```
 
-Success: `200 OK` with `Session`. Unknown phone, invalid phone and wrong password all return **`401 INVALID_CREDENTIALS`**, a form error. Do not classify it as session expiry or run refresh for it.
+Success: `200 OK` with `Session`. Passwords must contain 1–16 Unicode code points and are neither trimmed nor truncated. Existing passwords longer than 16 code points are intentionally no longer accepted; stored hashes are unchanged. Unknown phone, invalid phone, invalid password length and wrong password all return **`401 INVALID_CREDENTIALS`**, a form error. Do not classify it as session expiry or run refresh for it.
 
 ```json
 {"error":{"code":"INVALID_CREDENTIALS","message":"Неверный номер телефона или пароль","details":null,"retryAfterSeconds":null},"requestId":"synthetic-request-id"}

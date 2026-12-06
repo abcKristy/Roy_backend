@@ -35,7 +35,7 @@ class RegistrationRouteTest {
 
         val response = client.post("/api/v1/auth/register") {
             contentType(ContentType.Application.Json)
-            setBody("""{"phone":"+79991234567","password":"safe-password-123","displayName":"Аня","ageYears":24,"acceptedPrivacyPolicyVersion":"v1"}""")
+            setBody("""{"phone":"+79991234567","password":"safe-password-12","displayName":"Аня","ageYears":24,"acceptedPrivacyPolicyVersion":"v1"}""")
         }
         assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
         assertTrue(response.headers.contains("X-Request-Id"))
@@ -66,7 +66,7 @@ class RegistrationRouteTest {
 
         suspend fun register(displayName: String) = client.post("/api/v1/auth/register") {
             contentType(ContentType.Application.Json)
-            setBody("""{"phone":"+79991234567","password":"safe-password-123","displayName":"$displayName","ageYears":24,"acceptedPrivacyPolicyVersion":"test-v1"}""")
+            setBody("""{"phone":"+79991234567","password":"safe-password-12","displayName":"$displayName","ageYears":24,"acceptedPrivacyPolicyVersion":"test-v1"}""")
         }
         for (invalid in listOf("""A\u0000B""", """A\ud800B""", """A\udfffB""")) {
             val rejected = register(invalid)

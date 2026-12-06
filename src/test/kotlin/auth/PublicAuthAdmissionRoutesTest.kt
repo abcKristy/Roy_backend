@@ -108,12 +108,12 @@ class PublicAuthAdmissionRoutesTest {
 
     private suspend fun HttpClient.register(phone: String, policyVersion: String = "v1") = post("/api/v1/auth/register") {
         contentType(ContentType.Application.Json)
-        setBody("""{"phone":"$phone","password":"test-password-only","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"$policyVersion"}""")
+        setBody("""{"phone":"$phone","password":"test-password","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"$policyVersion"}""")
     }
 
     private suspend fun HttpClient.login() = post("/api/v1/auth/login") {
         contentType(ContentType.Application.Json)
-        setBody("""{"phone":"+79990000000","password":"test-password-only"}""")
+        setBody("""{"phone":"+79990000000","password":"test-password"}""")
     }
 
     private suspend fun HttpResponse.assertLimited(code: String, expectedRetry: Int? = null) {

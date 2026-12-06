@@ -115,7 +115,7 @@ class RegistrationService(
         val phone = request.phone.trim()
         val displayName = normalizeDisplayName(request.displayName)
         if (!PHONE.matches(phone) || displayName == null ||
-            request.password.codePointCount(0, request.password.length) !in 8..128 ||
+            !PasswordInputPolicy.acceptsNew(request.password) ||
             request.ageYears !in 12..Short.MAX_VALUE.toInt()
         ) {
             throw ApiException(HttpStatusCode.UnprocessableEntity, "INVALID_FIELD", "Некорректные данные")
