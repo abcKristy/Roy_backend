@@ -173,7 +173,7 @@ internal fun Application.configuredModule(config: ServerConfig) {
             privacyPolicy = privacyPolicy,
             pointReadRepository = PointReadRepository(database, config.jwtSecret),
             pointWriteService = PointWriteService(database),
-            reverseGeocoder = DaDataReverseGeocoder(config.dadataApiKey.takeIf { config.appEnvironment == AppEnvironment.PRODUCTION }),
+            reverseGeocoder = DaDataReverseGeocoder(config.dadataApiKey.takeIf { config.dadataEnabled }),
             moderationService = ModerationService(database),
             chatReadService = ChatReadService(database, config.jwtSecret),
             chatSendService = ChatSendService(database, MessageContentPolicy()),

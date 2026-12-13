@@ -15,6 +15,27 @@ import kotlin.test.assertTrue
 
 class DaDataReverseGeocoderTest {
     @Test
+    fun `missing and blank keys return unavailable without calling provider`() = runBlocking {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val calls = AtomicInteger()
+        server.createContext("/reverse") { exchange ->
+            calls.incrementAndGet()
+            exchange.sendResponseHeaders(503, -1)
+            exchange.close()
+        }
+        server.start()
+        try {
+            for (key in listOf(null, "", "  ")) {
+                val geocoder = DaDataReverseGeocoder(key, URI("http://127.0.0.1:${server.address.port}/reverse"))
+                assertEquals(ReverseGeocodeResult.Unavailable, geocoder.lookup(PointPosition(55.878, 37.653)))
+            }
+            assertEquals(0, calls.get())
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
     fun `provider receives coordinates and token and empty result permits manual address`() = runBlocking {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         val authorization = AtomicReference<String>()

@@ -44,6 +44,7 @@ class ServerConfig(
     val apnsPush: ApnsPushConfig? = null,
     val privacyPolicyPublication: PrivacyPolicyPublicationConfig? = null,
     val databasePoolJmxEnabled: Boolean = false,
+    val dadataEnabled: Boolean = appEnvironment == AppEnvironment.PRODUCTION,
 ) {
     init {
         require(!databasePoolJmxEnabled || appEnvironment == AppEnvironment.LOCAL) {
@@ -120,6 +121,12 @@ class ServerConfig(
                 "true" -> true
                 "false" -> false
                 else -> throw IllegalArgumentException("AUTH_DRAFT_POLICY_ENABLED must be true or false")
+            }
+            val dadataEnabled = when (environment["DADATA_ENABLED"]) {
+                null -> appEnvironment == AppEnvironment.PRODUCTION
+                "true" -> true
+                "false" -> false
+                else -> throw IllegalArgumentException("DADATA_ENABLED must be true or false")
             }
             val databasePoolJmxEnabled = when (environment["DATABASE_POOL_JMX_ENABLED"] ?: "false") {
                 "true" -> true
@@ -209,6 +216,7 @@ class ServerConfig(
                 apnsPush = apnsPush,
                 privacyPolicyPublication = privacyPolicyPublication,
                 databasePoolJmxEnabled = databasePoolJmxEnabled,
+                dadataEnabled = dadataEnabled,
             )
         }
     }

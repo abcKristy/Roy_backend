@@ -10,6 +10,43 @@ import kotlin.test.assertTrue
 
 class ServerConfigTest {
     @Test
+    fun `geocoding preserves production default and requires local opt in`() {
+        val keyed = required + ("DADATA_API_KEY" to "fixture-key")
+        assertTrue(ServerConfig.fromEnvironment(keyed).dadataEnabled)
+        assertFalse(ServerConfig.fromEnvironment(keyed + ("APP_ENV" to "local")).dadataEnabled)
+        val local = ServerConfig.fromEnvironment(keyed + mapOf(
+            "APP_ENV" to "local", "DADATA_ENABLED" to "true",
+        ))
+        assertEquals(AppEnvironment.LOCAL, local.appEnvironment)
+        assertTrue(local.dadataEnabled)
+        assertEquals("fixture-key", local.dadataApiKey)
+        assertFalse(ServerConfig.fromEnvironment(keyed + ("DADATA_ENABLED" to "false")).dadataEnabled)
+    }
+
+    @Test
+    fun `enabled geocoding accepts missing keys for manual fallback`() {
+        for (appEnvironment in listOf("local", "production")) {
+            val enabled = required + mapOf("APP_ENV" to appEnvironment, "DADATA_ENABLED" to "true")
+            for (key in listOf(null, "", "  ")) {
+                val config = ServerConfig.fromEnvironment(enabled + key?.let { mapOf("DADATA_API_KEY" to it) }.orEmpty())
+                assertTrue(config.dadataEnabled)
+                assertEquals(null, config.dadataApiKey)
+            }
+        }
+    }
+
+    @Test
+    fun `geocoding rejects malformed flag without echoing its value`() {
+        for (value in listOf("TRUE", "1", "", "private-invalid-value")) {
+            val failure = assertFailsWith<IllegalArgumentException> {
+                ServerConfig.fromEnvironment(required + ("DADATA_ENABLED" to value))
+            }
+            assertEquals("DADATA_ENABLED must be true or false", failure.message)
+            assertFalse(failure.stackTraceToString().contains("private-invalid-value"))
+        }
+    }
+
+    @Test
     fun `pool reserves the two connections required by startup schema validation`() {
         assertFailsWith<IllegalArgumentException> {
             ServerConfig.fromEnvironment(required + ("DATABASE_MAX_POOL_SIZE" to "1"))
