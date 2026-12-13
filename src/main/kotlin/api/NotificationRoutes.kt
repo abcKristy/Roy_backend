@@ -94,6 +94,11 @@ internal fun Route.notificationRoutes(service: NotificationService, sessions: Se
             put("nextCursor", page.nextCursor?.let(::JsonPrimitive) ?: JsonNull)
         })
     }
+    get("/api/v1/me/notifications/unread-count") {
+        call.response.header(HttpHeaders.CacheControl, "no-store")
+        val actor = notificationActor(sessions, call.request.headers[HttpHeaders.Authorization])
+        call.respond(buildJsonObject { put("unreadCount", service.unreadCount(actor)) })
+    }
     put("/api/v1/me/notifications/{notificationId}/read") {
         call.response.header(HttpHeaders.CacheControl, "no-store")
         val actor = notificationActor(sessions, call.request.headers[HttpHeaders.Authorization])

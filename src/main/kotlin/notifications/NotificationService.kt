@@ -116,6 +116,20 @@ class NotificationService(
         }
     }
 
+    /** Exact total for the visible history, independent of pagination; does not mark events read. */
+    suspend fun unreadCount(userId: UUID): Long = database.withReadOnlyJdbcTransaction { connection ->
+        connection.prepareStatement(
+            """SELECT count(*) FROM notification_events
+               WHERE recipient_user_id=? AND visible_in_app=true AND read_at IS NULL"""
+        ).use { statement ->
+            statement.setObject(1, userId)
+            statement.executeQuery().use { rows ->
+                check(rows.next())
+                rows.getLong(1)
+            }
+        }
+    }
+
     suspend fun markRead(userId: UUID, notificationId: UUID): NotificationView? =
         database.withRetryingJdbcTransaction { connection ->
             if (!lockActiveUser(connection, userId)) return@withRetryingJdbcTransaction null

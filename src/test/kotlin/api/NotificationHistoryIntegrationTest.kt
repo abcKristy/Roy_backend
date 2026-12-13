@@ -29,6 +29,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import java.sql.Connection
 import java.sql.DriverManager
 import java.time.Instant
@@ -102,6 +103,41 @@ class NotificationHistoryIntegrationTest {
         val repeated = markRead(ownerToken, event)
         assertEquals(canonical, repeated.expectJson(HttpStatusCode.OK))
         assertEquals("no-store", repeated.headers[HttpHeaders.CacheControl])
+    }
+
+    @Test
+    fun `unread total is private exact beyond a page and changes only once on read`() = withHistory {
+        assertEquals(0L, unreadCount(ownerToken))
+        val timestamp = Instant.parse("2026-11-01T12:00:00Z")
+        val events = List(101) { seedEvent(owner, timestamp) }
+        val hidden = seedEvent(owner, timestamp, visible = false)
+        seedEvent(other, timestamp)
+        assertEquals(101L, unreadCount(ownerToken))
+        assertEquals(1L, unreadCount(otherToken))
+        val page = list(ownerToken, limit = 2).expectJson(HttpStatusCode.OK)
+        assertEquals(2, page.getValue("items").jsonArray.size)
+        assertTrue(page.getValue("nextCursor") != JsonNull)
+        assertEquals(101L, unreadCount(ownerToken))
+        assertNull(readAt(events.first()))
+        assertNull(readAt(hidden))
+
+        markRead(ownerToken, events.first()).expectJson(HttpStatusCode.OK)
+        assertEquals(100L, unreadCount(ownerToken))
+        markRead(ownerToken, events.first()).expectJson(HttpStatusCode.OK)
+        assertEquals(100L, unreadCount(ownerToken))
+        markRead(ownerToken, events[1]).expectJson(HttpStatusCode.OK)
+        assertEquals(99L, unreadCount(ownerToken))
+        assertEquals(1L, unreadCount(otherToken))
+        seedEvent(owner, timestamp.plusSeconds(1))
+        assertEquals(100L, unreadCount(ownerToken))
+
+        for (authorization in listOf<String?>(null, "Bearer invalid")) {
+            val response = client.get("/api/v1/me/notifications/unread-count") {
+                authorization?.let { header(HttpHeaders.Authorization, it) }
+            }
+            assertEquals(HttpStatusCode.Unauthorized, response.status)
+            assertEquals("no-store", response.headers[HttpHeaders.CacheControl])
+        }
     }
 
     private fun withHistory(test: suspend HistoryFixture.() -> Unit) = testApplication {
@@ -187,6 +223,14 @@ class NotificationHistoryIntegrationTest {
             header(HttpHeaders.Authorization, token)
             parameter("limit", limit)
             cursor?.let { parameter("cursor", it) }
+        }
+
+        suspend fun unreadCount(token: String): Long {
+            val response = client.get("/api/v1/me/notifications/unread-count") {
+                header(HttpHeaders.Authorization, token)
+            }
+            assertEquals("no-store", response.headers[HttpHeaders.CacheControl])
+            return response.expectJson(HttpStatusCode.OK).getValue("unreadCount").jsonPrimitive.long
         }
 
         suspend fun markRead(token: String, id: UUID) = client.put("/api/v1/me/notifications/$id/read") {

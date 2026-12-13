@@ -5947,6 +5947,154 @@
           }
         }
       }
+    },
+    "/api/v1/me/notifications/unread-count": {
+      "get": {
+        "tags": [
+          "Уведомления"
+        ],
+        "operationId": "identity_get_api_v1_me_notifications_unread_count",
+        "summary": "Количество непрочитанных уведомлений",
+        "description": "Возвращает точное общее количество собственных уведомлений с visible_in_app=true и read_at IS NULL независимо от страниц истории и текущих настроек каналов. GET не отмечает уведомления прочитанными. Счётчик является снимком на момент запроса; после новых уведомлений, прочтения и переподключения запросите его заново.\nТребуется Authorization: Bearer <access JWT>. JWT и активность сеанса проверяются при каждом запросе.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Точное количество непрочитанных видимых уведомлений текущего аккаунта; 0, если таких уведомлений нет.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "description": "Запрещает кэширование персональных уведомлений.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "unreadCount"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "unreadCount": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    }
+                  }
+                },
+                "examples": {
+                  "empty": {
+                    "summary": "Непрочитанных уведомлений нет",
+                    "value": {
+                      "unreadCount": 0
+                    }
+                  },
+                  "beyondPage": {
+                    "summary": "Общее число независимо от размера страницы",
+                    "value": {
+                      "unreadCount": 101
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: Заголовок Authorization отсутствует.\nSESSION_EXPIRED: Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Заголовок Authorization отсутствует.",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_REQUIRED",
+                        "message": "Требуется вход в аккаунт",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  },
+                  "SESSION_EXPIRED": {
+                    "summary": "Заголовок Authorization не соответствует точному формату Bearer <непустой JWT>; подпись, утверждения или срок действия недействительны, сеанс отозван или истёк, authVersion изменена либо аккаунт удалён.",
+                    "value": {
+                      "error": {
+                        "code": "SESSION_EXPIRED",
+                        "message": "Сеанс истёк. Войдите снова",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: Непредвиденная внутренняя ошибка, в том числе сбой БД, транзакции или сериализации; безопасный ответ скрывает внутренние детали.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Канонический UUID клиента либо UUID, созданный сервером.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Непредвиденная внутренняя ошибка, в том числе сбой БД, транзакции или сериализации; безопасный ответ скрывает внутренние детали.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Внутренняя ошибка сервера",
+                        "details": null,
+                        "retryAfterSeconds": null
+                      },
+                      "requestId": "00000000-0000-4000-8000-000000000099"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-no-store": true
+      }
     }
   },
   "components": {
