@@ -18,12 +18,13 @@ class MeetingProjection {
                           (SELECT count(*) FROM votes WHERE proposal_id=p.id) AS going_count,
                           EXISTS(SELECT 1 FROM votes WHERE proposal_id=p.id AND user_id=?) AS viewer_going,
                           b.id AS booking_id,b.booked_by_user_id,b.booking_order,b.created_at AS booked_at,
-                          b.status AS booking_status,b.cancelled_at,b.cancel_reason
+                          b.status AS booking_status,b.cancelled_at,b.cancel_reason,booker.display_name AS booker_name
                    FROM meeting_proposals AS p
                    LEFT JOIN LATERAL (
                        SELECT * FROM bookings WHERE proposal_id=p.id
                        ORDER BY (status='ACTIVE') DESC,booking_order DESC LIMIT 1
                    ) AS b ON true
+                   LEFT JOIN users AS booker ON booker.id=b.booked_by_user_id AND booker.deleted_at IS NULL
                    WHERE p.id=ANY (?)"""
             ).use { statement ->
                 statement.setObject(1, viewerId)
@@ -40,7 +41,7 @@ class MeetingProjection {
                                 bookingStatus.lowercase(), rows.getLong("booking_order"), emptyList(),
                                 rows.getObject("booked_at", OffsetDateTime::class.java).toInstant(),
                                 rows.getObject("cancelled_at", OffsetDateTime::class.java)?.toInstant(),
-                                rows.getString("cancel_reason")?.lowercase())
+                                rows.getString("cancel_reason")?.lowercase(), rows.getString("booker_name"))
                         }
                         val now = rows.getObject("server_now", OffsetDateTime::class.java).toInstant()
                         val count = rows.getInt("going_count")
@@ -77,7 +78,7 @@ class MeetingProjection {
                   (SELECT count(*) FROM votes WHERE proposal_id=p.id) AS going_count,
                   EXISTS(SELECT 1 FROM votes WHERE proposal_id=p.id AND user_id=?) AS viewer_going,
                   b.id AS booking_id,b.booked_by_user_id,b.booking_order,b.created_at AS booked_at,
-                  b.status AS booking_status,b.cancelled_at,b.cancel_reason
+                  b.status AS booking_status,b.cancelled_at,b.cancel_reason,booker.display_name AS booker_name
            FROM meeting_proposals AS p
            JOIN chats AS c ON c.id=p.chat_id
            JOIN point_topics AS pt ON pt.id=c.point_topic_id
@@ -85,6 +86,7 @@ class MeetingProjection {
                SELECT * FROM bookings WHERE proposal_id=p.id
                ORDER BY (status='ACTIVE') DESC,booking_order DESC LIMIT 1
            ) AS b ON true
+           LEFT JOIN users AS booker ON booker.id=b.booked_by_user_id AND booker.deleted_at IS NULL
            WHERE p.id=?"""
     ).use { statement ->
         statement.setObject(1, viewerId)
@@ -104,7 +106,7 @@ class MeetingProjection {
                     if (bookingStatus == "ACTIVE") overlaps(connection, it, pointId, startsAt, endsAt) else emptyList(),
                     rows.getObject("booked_at", OffsetDateTime::class.java).toInstant(),
                     rows.getObject("cancelled_at", OffsetDateTime::class.java)?.toInstant(),
-                    rows.getString("cancel_reason")?.lowercase())
+                    rows.getString("cancel_reason")?.lowercase(), rows.getString("booker_name"))
             }
             val now = rows.getObject("server_now", OffsetDateTime::class.java).toInstant()
             val status = when {

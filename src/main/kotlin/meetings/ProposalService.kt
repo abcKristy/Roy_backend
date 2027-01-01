@@ -50,23 +50,41 @@ class ProposalService(
 ) {
     private val cursors = ChatCursorCodec(cursorSecret)
 
-    suspend fun list(chatId: UUID, viewerId: UUID, cursor: String? = null, limit: Int = 30): PageView<ProposalView>? {
+    suspend fun list(
+        chatId: UUID, viewerId: UUID, cursor: String? = null, limit: Int = 30, orderByStart: Boolean = false,
+    ): PageView<ProposalView>? {
         require(limit in 1..100)
-        val fingerprint = fingerprint("proposals:$viewerId:$chatId:$limit")
-        val after = cursor?.let { cursors.decode("proposals", fingerprint, it) }
-        require(after?.third == null) { "Invalid cursor" }
+        val scope = if (orderByStart) "proposals-by-start" else "proposals"
+        val fingerprint = fingerprint("$scope:$viewerId:$chatId:$limit")
+        val after = cursor?.let { cursors.decode(scope, fingerprint, it) }
+        require(after == null || orderByStart == (after.third != null)) { "Invalid cursor" }
+        // Keep the upcoming/history boundary fixed while paging through the same list.
+        val asOf = if (orderByStart) after?.third ?: Instant.now().epochSecond else null
         return database.withReadOnlyJdbcTransaction { connection ->
             if (!isActiveMember(connection, chatId, viewerId)) return@withReadOnlyJdbcTransaction null
             val heads = connection.prepareStatement(
-                """SELECT id,created_at FROM meeting_proposals
+                if (orderByStart) {
+                    """WITH bounds AS (SELECT ?::timestamptz AS as_of, ?::timestamptz AS after_at, ?::uuid AS after_id)
+                       SELECT id,starts_at FROM meeting_proposals CROSS JOIN bounds
+                       WHERE chat_id=? AND (after_at IS NULL OR
+                           (starts_at < as_of,starts_at,id)>(after_at < as_of,after_at,after_id))
+                       ORDER BY starts_at < as_of,starts_at,id LIMIT ?"""
+                } else """SELECT id,created_at FROM meeting_proposals
                    WHERE chat_id=? AND (?::timestamptz IS NULL OR (created_at,id)<(?,?))
-                   ORDER BY created_at DESC,id DESC LIMIT ?"""
+                   ORDER BY created_at DESC,id DESC LIMIT ?""",
             ).use { statement ->
-                statement.setObject(1, chatId)
                 val at = after?.first?.atOffset(ZoneOffset.UTC)
-                statement.setObject(2, at)
-                statement.setObject(3, at)
-                statement.setObject(4, after?.second)
+                if (asOf != null) {
+                    statement.setObject(1, Instant.ofEpochSecond(asOf).atOffset(ZoneOffset.UTC))
+                    statement.setObject(2, at)
+                    statement.setObject(3, after?.second)
+                    statement.setObject(4, chatId)
+                } else {
+                    statement.setObject(1, chatId)
+                    statement.setObject(2, at)
+                    statement.setObject(3, at)
+                    statement.setObject(4, after?.second)
+                }
                 statement.setInt(5, limit + 1)
                 statement.executeQuery().use { rows -> buildList {
                     while (rows.next()) add(rows.getObject(1, UUID::class.java) to rows.getObject(2, OffsetDateTime::class.java).toInstant())
@@ -75,7 +93,7 @@ class ProposalService(
             val page = heads.take(limit)
             val projected = projection.readMany(connection, page.map { it.first }, viewerId)
             PageView(page.mapNotNull { projected[it.first] },
-                if (heads.size > limit) page.lastOrNull()?.let { cursors.encode("proposals", fingerprint, it.second, it.first) }
+                if (heads.size > limit) page.lastOrNull()?.let { cursors.encode(scope, fingerprint, it.second, it.first, asOf) }
                 else null)
         }
     }

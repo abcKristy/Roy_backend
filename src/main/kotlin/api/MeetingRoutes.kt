@@ -88,20 +88,25 @@ internal fun Route.meetingRoutes(
     get("/api/v1/chats/{chatId}/proposals") {
         val actor = meetingActor(sessions, call)
         val chatId = meetingId(call.parameters["chatId"])
+        val orderByStart = when (call.request.queryParameters["order"]) {
+            null, "createdAt" -> false
+            "startsAt" -> true
+            else -> throw ApiException(HttpStatusCode.BadRequest, "INVALID_FIELD", "Недопустимый порядок предложений")
+        }
         val page = try {
-            proposals.list(chatId, actor, call.request.queryParameters["cursor"], meetingLimit(call.request.queryParameters["limit"]))
+            proposals.list(chatId, actor, call.request.queryParameters["cursor"], meetingLimit(call.request.queryParameters["limit"]), orderByStart)
         } catch (_: IllegalArgumentException) {
             throw invalidMeetingCursor()
         } ?: throw noMeetingAccess()
         call.respond(buildJsonObject {
-            put("items", JsonArray(page.items.map(::proposalJson)))
+            put("items", JsonArray(page.items.map { proposalJson(it, includeBookerName = true) }))
             put("nextCursor", page.nextCursor?.let(::JsonPrimitive) ?: JsonNull)
         })
     }
     get("/api/v1/proposals/{proposalId}") {
         val actor = meetingActor(sessions, call)
         val proposal = proposals.detail(meetingId(call.parameters["proposalId"]), actor) ?: throw noMeetingAccess()
-        call.respond(proposalJson(proposal))
+        call.respond(proposalJson(proposal, includeBookerName = true))
     }
     get("/api/v1/proposals/{proposalId}/votes") {
         val actor = meetingActor(sessions, call)
@@ -210,7 +215,7 @@ internal fun Route.meetingRoutes(
     }
 }
 
-internal fun proposalJson(value: ProposalView): JsonObject = buildJsonObject {
+internal fun proposalJson(value: ProposalView, includeBookerName: Boolean = false): JsonObject = buildJsonObject {
     put("id", value.id.toString())
     put("chatId", value.chatId.toString())
     put("proposedByUserId", value.proposedByUserId?.let { JsonPrimitive(it.toString()) } ?: JsonNull)
@@ -219,16 +224,17 @@ internal fun proposalJson(value: ProposalView): JsonObject = buildJsonObject {
     put("status", value.status)
     put("goingCount", value.goingCount)
     put("viewerGoing", value.viewerGoing)
-    put("booking", value.booking?.let(::bookingJson) ?: JsonNull)
+    put("booking", value.booking?.let { bookingJson(it, includeBookerName) } ?: JsonNull)
     put("revision", value.revision)
     put("createdAt", value.createdAt.toString())
     put("updatedAt", value.updatedAt.toString())
 }
 
-private fun bookingJson(value: BookingView): JsonObject = buildJsonObject {
+private fun bookingJson(value: BookingView, includeBookerName: Boolean): JsonObject = buildJsonObject {
     put("id", value.id.toString())
     put("proposalId", value.proposalId.toString())
     put("bookedByUserId", value.bookedByUserId?.let { JsonPrimitive(it.toString()) } ?: JsonNull)
+    if (includeBookerName) put("bookedByDisplayName", value.bookedByDisplayName?.let(::JsonPrimitive) ?: JsonNull)
     put("status", value.status)
     put("bookingOrder", value.bookingOrder)
     put("overlappingActive", JsonArray(value.overlappingActive.map(::bookingConflictJson)))

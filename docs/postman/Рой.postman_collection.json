@@ -1699,7 +1699,7 @@
               ]
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/chats/:chatId/proposals?limit={{limit}}",
+              "raw": "{{baseUrl}}/api/v1/chats/:chatId/proposals?limit={{limit}}&order=startsAt",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1717,6 +1717,11 @@
                   "description": "Размер страницы; при cursor сохранять тот же limit."
                 },
                 {
+                  "key": "order",
+                  "value": "startsAt",
+                  "description": "Предстоящие предложения первыми, затем прошедшие. Сохраняйте порядок при использовании курсора."
+                },
+                {
                   "key": "cursor",
                   "value": "{{listProposalsCursor}}",
                   "description": "Непрозрачный подписанный (HMAC-SHA256, base64url; не шифрование) nextCursor из предыдущей страницы; связан с пользователем, операцией, ресурсом, limit и фильтрами. Не изменять и не переносить между запросами.",
@@ -1731,7 +1736,7 @@
                 }
               ]
             },
-            "description": "История и актуальные предложения своего чата; createdAt DESC,id DESC. Не меняет состояние. Требуется Authorization: Bearer <accessToken>. JWT проверяется вместе с активностью сессии в БД. Чтение доступно при mute; mute ограничивает только отправку текстовых сообщений.\n\nДля создания нужны активное членство и будущий интервал startsAt < endsAt. Новое предложение возвращает goingCount=0. Автор голосует отдельным запросом PUT /api/v1/proposals/:proposalId/vote. Для повтора создания сохраните исходные даты и ключ."
+            "description": "История и актуальные предложения своего чата; Сортировка с order=startsAt по времени начала, предстоящие первыми. Без order действует createdAt DESC,id DESC. Не меняет состояние. Требуется Authorization: Bearer <accessToken>. JWT проверяется вместе с активностью сессии в БД. Чтение доступно при mute; mute ограничивает только отправку текстовых сообщений.\n\nДля создания нужны активное членство и будущий интервал startsAt < endsAt. Новое предложение возвращает goingCount=0. Автор голосует отдельным запросом PUT /api/v1/proposals/:proposalId/vote. Для повтора создания сохраните исходные даты и ключ."
           },
           "response": [],
           "event": [
