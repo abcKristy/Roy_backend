@@ -25,10 +25,10 @@ class LoginServiceTest {
         val service = service(repository, hasher)
 
         val unknown = assertFailsWith<ApiException> {
-            service.login(LoginRequest("+79990000000", "wrong-password"))
+            service.login(LoginRequest("+7 999 000 00 00", "wrong-password"))
         }
         val wrong = assertFailsWith<ApiException> {
-            service.login(LoginRequest("+79991234567", "wrong-password"))
+            service.login(LoginRequest("+7 999 123 45 67", "wrong-password"))
         }
         assertEquals(HttpStatusCode.Unauthorized, unknown.status)
         assertEquals(unknown.status, wrong.status)
@@ -50,7 +50,7 @@ class LoginServiceTest {
             "test-token"
         })
 
-        val result = service.login(LoginRequest(" +79991234567 ", "correct-password"))
+        val result = service.login(LoginRequest("+7 999 123 45 67", "correct-password"))
 
         assertEquals("test-token", result.accessToken)
         assertEquals("2026-11-01T12:15:00Z", result.expiresAt)
@@ -73,7 +73,7 @@ class LoginServiceTest {
         val repository = FakeRepository(LoginCredential(userId, "old-hash", 0), profile)
         val service = service(repository, hasher)
 
-        service.login(LoginRequest("+79991234567", "correct-password"))
+        service.login(LoginRequest("+7 999 123 45 67", "correct-password"))
 
         assertEquals(1, hasher.hashes)
         assertEquals("new-hash", repository.sessions.single().replacementPasswordHash)
@@ -91,7 +91,7 @@ class LoginServiceTest {
         })
 
         val failure = assertFailsWith<ApiException> {
-            service.login(LoginRequest("+79991234567", "correct-password"))
+            service.login(LoginRequest("+7 999 123 45 67", "correct-password"))
         }
         assertEquals("INVALID_CREDENTIALS", failure.code)
         assertFalse(issued)
@@ -106,7 +106,7 @@ class LoginServiceTest {
             Clock.fixed(now, ZoneOffset.UTC), Duration.ofHours(1),
         )
 
-        val result = service.login(LoginRequest("+79991234567", "correct-password"))
+        val result = service.login(LoginRequest("+7 999 123 45 67", "correct-password"))
 
         assertEquals("2026-11-01T13:00:00Z", result.expiresAt)
         assertEquals(now.plusSeconds(30L * 24 * 60 * 60), repository.sessions.single().expiresAt)

@@ -2994,13 +2994,13 @@
     },
     {
       "key": "phone",
-      "value": "+12025550123",
+      "value": "+7 999 123 45 67",
       "type": "string",
-      "description": "Синтетический E.164 из диапазона примеров; используйте только отдельную тестовую БД."
+      "description": "Синтетический номер по маске +7 9XX XXX XX XX для отдельной тестовой БД."
     },
     {
       "key": "password",
-      "value": "ExamplePasswordOnly123!",
+      "value": "ExamplePass123!",
       "type": "string",
       "description": "Вымышленный пароль тестового аккаунта."
     },

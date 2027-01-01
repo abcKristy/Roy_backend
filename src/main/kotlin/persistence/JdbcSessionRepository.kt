@@ -1,5 +1,6 @@
 package com.example.persistence
 
+import com.example.auth.MobilePhoneNumber
 import com.example.auth.SessionIdentity
 import com.example.auth.SessionRepository
 import com.example.auth.RefreshRepository
@@ -144,7 +145,7 @@ class JdbcSessionRepository(private val database: DatabaseRuntime) : SessionRepo
             id = id.toString(),
             displayName = getString("display_name"),
             avatarUrl = if (getString("avatar_object_key") == null) null else "/api/v1/users/$id/avatar",
-            phone = getString("phone_e164"),
+            phone = MobilePhoneNumber.display(getString("phone_e164")),
             ageYears = getInt("age_years"),
             messageMutedUntil = getTimestamp("message_muted_until")?.toInstant()?.toString(),
             createdAt = getTimestamp("created_at").toInstant().toString(),

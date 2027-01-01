@@ -112,9 +112,9 @@ class RegistrationService(
             )
         }
 
-        val phone = request.phone.trim()
+        val phone = MobilePhoneNumber.parse(request.phone)
         val displayName = normalizeDisplayName(request.displayName)
-        if (!PHONE.matches(phone) || displayName == null ||
+        if (phone == null || displayName == null ||
             !PasswordInputPolicy.acceptsNew(request.password) ||
             request.ageYears !in 12..Short.MAX_VALUE.toInt()
         ) {
@@ -156,14 +156,10 @@ class RegistrationService(
             user = UserSelf(
                 id = userId.toString(),
                 displayName = displayName,
-                phone = phone,
+                phone = MobilePhoneNumber.display(phone),
                 ageYears = request.ageYears,
                 createdAt = now.toString(),
             ),
         )
-    }
-
-    private companion object {
-        val PHONE = Regex("^\\+[1-9][0-9]{1,14}$")
     }
 }

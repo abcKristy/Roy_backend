@@ -43,7 +43,7 @@ class PasswordInputPolicyTest {
                 override suspend fun createSession(session: NewLoginSession): UserSelf = error("Must not create a session")
             }
             val service = LoginService(repository, PasswordHashingWork(hasher), issuer)
-            val failure = assertFailsWith<ApiException> { service.login(LoginRequest("+79990000001", password)) }
+            val failure = assertFailsWith<ApiException> { service.login(LoginRequest("+7 999 000 00 01", password)) }
             assertEquals(HttpStatusCode.Unauthorized, failure.status)
             assertEquals("INVALID_CREDENTIALS", failure.code)
             val accepted = password.isNotEmpty() && password.codePointCount(0, password.length) <= 16
@@ -77,7 +77,7 @@ class PasswordInputPolicyTest {
     }
 
     private val issuer = TokenIssuer { _, _, _, _, _ -> "synthetic-token" }
-    private fun request(password: String) = RegisterRequest("+79990000001", password, "Test", 24, "v1")
+    private fun request(password: String) = RegisterRequest("+7 999 000 00 01", password, "Test", 24, "v1")
     private fun registration(hasher: PasswordHasher, write: suspend (NewRegistration) -> Unit) = RegistrationService(
         ActivePrivacyPolicy("v1"), PasswordHashingWork(hasher), RegistrationRepository { write(it) }, issuer,
     )

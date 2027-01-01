@@ -1,5 +1,6 @@
 package com.example.persistence
 
+import com.example.auth.MobilePhoneNumber
 import com.example.auth.LoginCredential
 import com.example.auth.LoginRepository
 import com.example.auth.NewLoginSession
@@ -90,7 +91,7 @@ class JdbcLoginRepository(private val database: DatabaseRuntime) : LoginReposito
             id = id.toString(),
             displayName = displayName,
             avatarUrl = if (avatarObjectKey == null) null else "/api/v1/users/$id/avatar",
-            phone = phone,
+            phone = MobilePhoneNumber.display(phone),
             ageYears = ageYears,
             messageMutedUntil = messageMutedUntil?.toString(),
             createdAt = createdAt.toString(),

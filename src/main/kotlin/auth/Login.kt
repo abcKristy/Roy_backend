@@ -58,7 +58,7 @@ class LoginService(
 
     suspend fun login(request: LoginRequest): Session {
         if (!PasswordInputPolicy.acceptsCurrent(request.password)) invalidCredentials()
-        val phone = request.phone.trim().takeIf(PHONE::matches)
+        val phone = MobilePhoneNumber.parse(request.phone)
         return passwordHashing.publicAdmission.login(phone) { authenticate(phone, request.password) }
     }
 
@@ -99,8 +99,4 @@ class LoginService(
         "INVALID_CREDENTIALS",
         "Неверный номер телефона или пароль",
     )
-
-    private companion object {
-        val PHONE = Regex("^\\+[1-9][0-9]{1,14}$")
-    }
 }
