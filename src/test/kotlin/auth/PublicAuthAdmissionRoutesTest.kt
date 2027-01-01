@@ -30,17 +30,17 @@ import kotlin.test.assertTrue
 
 class PublicAuthAdmissionRoutesTest {
     @Test
-    fun `registration bounds attempts across normalized phones before hashing or writing`() = testApplication {
+    fun `registration bounds attempts per phone before hashing or writing`() = testApplication {
         var hashes = 0
         var writes = 0
         installAuth(onRegistrationHash = { hashes++ }, repository = RegistrationRepository { writes++ })
 
-        repeat(3) { assertEquals(HttpStatusCode.Created, client.register(" +79991234567 ").status) }
-        client.register("+79991234567").assertLimited("REGISTRATION_RATE_LIMITED")
+        repeat(3) { assertEquals(HttpStatusCode.Created, client.register("+7 999 123 45 67").status) }
+        client.register("+7 999 123 45 67").assertLimited("REGISTRATION_RATE_LIMITED")
         repeat(9) { index ->
-            assertEquals(HttpStatusCode.Created, client.register("+7999000000$index").status)
+            assertEquals(HttpStatusCode.Created, client.register("+7 999 000 00 0$index").status)
         }
-        client.register("+79990000009").assertLimited("REGISTRATION_RATE_LIMITED")
+        client.register("+7 999 000 00 09").assertLimited("REGISTRATION_RATE_LIMITED")
         assertEquals(12, hashes)
         assertEquals(12, writes)
     }
@@ -54,13 +54,13 @@ class PublicAuthAdmissionRoutesTest {
         })
 
         coroutineScope {
-            val inFlight = async { client.register("+79991234567") }
+            val inFlight = async { client.register("+7 999 123 45 67") }
             try {
                 withTimeout(5_000) {
                     started.await()
-                    client.register("+79990000000").assertLimited("REGISTRATION_RATE_LIMITED", 1)
+                    client.register("+7 999 000 00 00").assertLimited("REGISTRATION_RATE_LIMITED", 1)
                     client.login().assertLimited("LOGIN_RATE_LIMITED", 1)
-                    val stale = client.register("+79990000000", "old")
+                    val stale = client.register("+7 999 000 00 00", "old")
                     assertEquals(HttpStatusCode.UnprocessableEntity, stale.status)
                     assertTrue(stale.bodyAsText().contains("PRIVACY_POLICY_ACCEPTANCE_REQUIRED"))
                     val invalid = client.register("invalid")
@@ -113,7 +113,7 @@ class PublicAuthAdmissionRoutesTest {
 
     private suspend fun HttpClient.login() = post("/api/v1/auth/login") {
         contentType(ContentType.Application.Json)
-        setBody("""{"phone":"+79990000000","password":"test-password"}""")
+        setBody("""{"phone":"+7 999 000 00 00","password":"test-password"}""")
     }
 
     private suspend fun HttpResponse.assertLimited(code: String, expectedRetry: Int? = null) {

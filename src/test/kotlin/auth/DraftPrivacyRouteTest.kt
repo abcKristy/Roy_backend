@@ -129,5 +129,5 @@ class DraftPrivacyRouteTest {
     }
 
     private fun request(version: String) =
-        """{"phone":"+79990000000","password":"test-password","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"$version"}"""
+        """{"phone":"+7 999 000 00 00","password":"test-password","displayName":"Test","ageYears":24,"acceptedPrivacyPolicyVersion":"$version"}"""
 }

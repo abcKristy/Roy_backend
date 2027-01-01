@@ -64,9 +64,15 @@ class RegistrationRouteTest {
             }, service)
         }
 
-        suspend fun register(displayName: String) = client.post("/api/v1/auth/register") {
+        suspend fun register(displayName: String, phone: String = "+7 999 123 45 67") = client.post("/api/v1/auth/register") {
             contentType(ContentType.Application.Json)
-            setBody("""{"phone":"+79991234567","password":"safe-password-12","displayName":"$displayName","ageYears":24,"acceptedPrivacyPolicyVersion":"test-v1"}""")
+            setBody("""{"phone":"$phone","password":"safe-password-12","displayName":"$displayName","ageYears":24,"acceptedPrivacyPolicyVersion":"test-v1"}""")
+        }
+        for (phone in listOf("+1 202 555 01 31", "+7 199 123 45 67", "+7 999 123 45 6",
+            "+7 999 123 45 678", "+7 999 123 45 6x", "+79991234567")) {
+            val rejected = register("Аня", phone)
+            assertEquals(HttpStatusCode.UnprocessableEntity, rejected.status, phone)
+            assertTrue(rejected.bodyAsText().contains("INVALID_FIELD"))
         }
         for (invalid in listOf("""A\u0000B""", """A\ud800B""", """A\udfffB""")) {
             val rejected = register(invalid)
@@ -84,6 +90,6 @@ class RegistrationRouteTest {
         assertTrue(body.contains("\"expiresAt\""))
         assertTrue(body.contains("\"messageMutedUntil\":null"))
         assertTrue(body.contains("\"displayName\":\"Аня 🌱\""))
-        assertTrue(body.contains("\"phone\":\"+79991234567\""))
+        assertTrue(body.contains("\"phone\":\"+7 999 123 45 67\""))
     }
 }

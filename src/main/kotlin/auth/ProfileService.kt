@@ -355,7 +355,7 @@ class ProfileService(
                 id = identity.userId.toString(),
                 displayName = rows.getString("display_name"),
                 avatarUrl = if (rows.getString("avatar_object_key") == null) null else avatarUrl(identity.userId),
-                phone = rows.getString("phone_e164"),
+                phone = MobilePhoneNumber.display(rows.getString("phone_e164")),
                 ageYears = rows.getInt("age_years"),
                 messageMutedUntil = rows.getObject("message_muted_until", OffsetDateTime::class.java)?.toInstant()?.toString(),
                 createdAt = rows.getObject("created_at", OffsetDateTime::class.java).toInstant().toString(),

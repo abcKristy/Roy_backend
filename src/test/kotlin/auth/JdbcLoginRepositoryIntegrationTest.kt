@@ -43,7 +43,7 @@ class JdbcLoginRepositoryIntegrationTest {
                 NewLoginSession(userId, sessionId, "old-hash", 0, "new-hash", now, now.plusSeconds(3600), "b".repeat(64))
             )
             assertNotNull(accepted)
-            assertEquals("+79990000011", accepted.phone)
+            assertEquals("+7 999 000 00 11", accepted.phone)
             assertEquals("new-hash", repository.findCredential("+79990000011")?.passwordHash)
             assertEquals(1, countSession(url, user, password, sessionId))
 

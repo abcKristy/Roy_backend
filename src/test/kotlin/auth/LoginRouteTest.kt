@@ -23,7 +23,7 @@ class LoginRouteTest {
     @Test
     fun `login returns session and generic error without auth header`() = testApplication {
         val userId = UUID.randomUUID()
-        val profile = UserSelf(userId.toString(), "Аня", null, "+79991234567", 24, null, "2026-11-01T12:00:00Z")
+        val profile = UserSelf(userId.toString(), "Аня", null, "+7 999 123 45 67", 24, null, "2026-11-01T12:00:00Z")
         val repository = object : LoginRepository {
             override suspend fun findCredential(phone: String): LoginCredential? =
                 if (phone == "+79991234567") LoginCredential(userId, "stored", 0) else null
@@ -49,24 +49,31 @@ class LoginRouteTest {
             }, loginService = service)
         }
 
-        val success = client.post("/api/v1/auth/login") {
+        suspend fun login(phone: String) = client.post("/api/v1/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody("""{"phone":"+79991234567","password":"correct-password"}""")
+            setBody("""{"phone":"$phone","password":"correct-password"}""")
         }
+        for (phone in listOf("+1 202 555 01 31", "+7 199 123 45 67", "+7 999 123 45 6",
+            "+7 999 123 45 678", "+7 999 123 45 6x", "+79991234567")) {
+            val rejected = login(phone)
+            assertEquals(HttpStatusCode.Unauthorized, rejected.status, phone)
+            assertTrue(rejected.bodyAsText().contains("INVALID_CREDENTIALS"))
+        }
+        val success = login("+7 999 123 45 67")
         assertEquals(HttpStatusCode.OK, success.status)
         assertEquals("no-store", success.headers[HttpHeaders.CacheControl])
         val body = success.bodyAsText()
         assertTrue(body.contains("\"accessToken\":\"test-token\""))
-        assertTrue(body.contains("\"phone\":\"+79991234567\""))
+        assertTrue(body.contains("\"phone\":\"+7 999 123 45 67\""))
         assertTrue(body.contains("\"messageMutedUntil\":null"))
 
         val wrong = client.post("/api/v1/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody("""{"phone":"+79991234567","password":"wrong-password"}""")
+            setBody("""{"phone":"+7 999 123 45 67","password":"wrong-password"}""")
         }
         val unknown = client.post("/api/v1/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody("""{"phone":"+79990000000","password":"wrong-password"}""")
+            setBody("""{"phone":"+7 999 000 00 00","password":"wrong-password"}""")
         }
         assertEquals(HttpStatusCode.Unauthorized, wrong.status)
         assertEquals(wrong.status, unknown.status)
@@ -76,12 +83,12 @@ class LoginRouteTest {
         repeat(6) {
             assertEquals(HttpStatusCode.Unauthorized, client.post("/api/v1/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"phone":"+79991234567","password":"wrong-password"}""")
+                setBody("""{"phone":"+7 999 123 45 67","password":"wrong-password"}""")
             }.status)
         }
         val limited = client.post("/api/v1/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody("""{"phone":"+79991234567","password":"correct-password"}""")
+            setBody("""{"phone":"+7 999 123 45 67","password":"correct-password"}""")
         }
         assertEquals(HttpStatusCode.TooManyRequests, limited.status)
         assertTrue(limited.bodyAsText().contains("LOGIN_RATE_LIMITED"))

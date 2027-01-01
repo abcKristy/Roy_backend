@@ -552,7 +552,7 @@ async def chat(args,rec):
                     attempt+=1; setup_attempts+=1; dispatch=time.perf_counter_ns()
                     try:
                         response=await asyncio.wait_for(client.post('/api/v1/auth/register',json={
-                            'phone':f'+1202555{i:04d}','password':'Synthetic load password 42!',
+                            'phone':f'+7 999 {i // 10000:03d} {i // 100 % 100:02d} {i % 100:02d}','password':'SyntheticLoad42!',
                             'displayName':f'Load participant {i}','ageYears':25,
                             'acceptedPrivacyPolicyVersion':'draft-2026-11-01.2'}),min(5,remaining))
                     except Exception as error:

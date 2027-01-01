@@ -247,7 +247,8 @@ class MvpBackendChainIntegrationTest {
         }
 
         fun register(version: String, name: String): Actor {
-            val phone = "+7" + UUID.randomUUID().leastSignificantBits.toULong().toString().takeLast(10).padStart(10, '0')
+            val digits = UUID.randomUUID().leastSignificantBits.toULong().toString().takeLast(9).padStart(9, '0')
+            val phone = "+7 9${digits.take(2)} ${digits.substring(2, 5)} ${digits.substring(5, 7)} ${digits.takeLast(2)}"
             val result = send("POST", "/auth/register", 201, body = buildJsonObject {
                 put("phone", phone)
                 put("password", FixturePassword)
