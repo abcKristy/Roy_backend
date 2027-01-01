@@ -18,6 +18,7 @@ data class BookingView(
     val id: UUID, val proposalId: UUID, val bookedByUserId: UUID?, val status: String,
     val bookingOrder: Long, val overlappingActive: List<BookingConflictView>,
     val bookedAt: Instant, val cancelledAt: Instant?, val cancelReason: String?,
+    val bookedByDisplayName: String? = null,
 )
 
 data class ProposalView(

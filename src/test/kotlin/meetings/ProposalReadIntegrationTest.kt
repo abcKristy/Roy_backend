@@ -7,6 +7,7 @@ import com.example.config.ServerConfig
 import com.example.persistence.HikariDatabaseBootstrap
 import com.example.testing.testDatabaseUrl
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.sql.Connection
 import java.sql.DriverManager
@@ -97,6 +98,15 @@ class ProposalReadIntegrationTest {
             assertFailsWith<IllegalArgumentException> { proposals.list(chat, peer, cursor, 2) }
             assertFailsWith<IllegalArgumentException> { proposals.list(chat, actor, cursor, 3) }
             assertFailsWith<IllegalArgumentException> { proposals.list(chat, actor, "invalid-cursor", 2) }
+            val startFirst = assertNotNull(proposals.list(chat, actor, limit = 2, orderByStart = true))
+            val startCursor = assertNotNull(startFirst.nextCursor)
+            val startSecond = assertNotNull(proposals.list(chat, actor, startCursor, 2, orderByStart = true))
+            val startThird = assertNotNull(proposals.list(chat, actor, assertNotNull(startSecond.nextCursor), 2, orderByStart = true))
+            assertNull(startThird.nextCursor)
+            assertEquals(listOf(closedFuture, near, tied, far, pastUnbooked, pastBooked),
+                (startFirst.items + startSecond.items + startThird.items).map { it.id })
+            assertFailsWith<IllegalArgumentException> { proposals.list(chat, actor, startCursor, 2) }
+            assertFailsWith<IllegalArgumentException> { proposals.list(chat, actor, cursor, 2, orderByStart = true) }
             val mine = assertNotNull(proposals.detail(near, actor))
             val theirs = assertNotNull(proposals.detail(near, peer))
             assertEquals(1, mine.goingCount)
@@ -113,6 +123,10 @@ class ProposalReadIntegrationTest {
             assertEquals("booked", historical.status)
             assertEquals(booking, historical.booking?.id)
             assertEquals("active", historical.booking?.status)
+            assertEquals("Read fixture", historical.booking?.bookedByDisplayName)
+            assertEquals("Read fixture", proposalJson(historical, includeBookerName = true)["booking"]?.jsonObject
+                ?.get("bookedByDisplayName")?.jsonPrimitive?.content)
+            assertNull(proposalJson(historical)["booking"]?.jsonObject?.get("bookedByDisplayName"))
             assertEquals(historical, third.items.single { it.id == pastBooked })
             assertEquals(near, assertNotNull(chats.detail(actor, chat)).summary.currentProposal?.id)
             assertEquals(near, chats.myChats(peer).items.single().currentProposal?.id)
